@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local artist crawl inputs and staged output.
+artists.txt
+ArtistsNotFound.txt
+records_json/
+
+# SQLite transient files and interrupted temporary writes.
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+*.tmp
