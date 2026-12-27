@@ -1,6 +1,6 @@
 # MusicDB
 
-MusicDB is a small music-catalog data project: collect artist and release metadata, keep it in a normalized SQLite database, then publish a static browser for exploring artists, releases, and tracks.
+MusicDB is a small music-catalog data project: collect artist and release metadata, kept in a normalized SQLite database, then convert to a JSON file to be published as a static website in GitHub Pages for exploring artists, releases, and tracks.
 
 It is a catalog, not a streaming service. The site does not play audio or make recommendations.
 
@@ -92,29 +92,11 @@ GROUP BY Artists.id, Albums.id
 ORDER BY Artists.name, Albums.year DESC, Albums.title;
 ```
 
-### Building and running the website
-
-Regenerate the static site's search index and per-artist detail files:
-
-```powershell
-python build_site_data.py
-python -m http.server 8000
-```
-
-Open <http://localhost:8000>. Serve the folder over HTTP; browsers restrict `fetch()` from a `file://` URL.
-
-The browser fetches the compact `data/artists.json` index first, then loads an artist's `data/artists/<id>.json` file when that profile is opened. This keeps the initial search payload small. The frontend uses plain HTML, CSS, and JavaScript; no Node install or build step is needed.
-
 ## GitHub Pages
 
-The generated `data/` files are included so Pages can serve the site without a backend:
+The generated `data/` files are included so Pages can serve the site without a backend.
 
-1. Push the repository to GitHub.
-2. Open **Settings → Pages**.
-3. Choose **Deploy from a branch**, select the repository's branch, and choose `/(root)`.
-4. Save and wait for the Pages deployment.
-
-The site uses relative data paths and hash-based artist URLs, so it works at a GitHub Pages project URL. Re-run `build_site_data.py` and commit the updated `data/` files whenever the canonical export changes.
+The site uses relative data paths and hash-based artist URLs, so it works at a GitHub Pages project URL. You must e-run `build_site_data.py` and commit the updated `data/` files whenever the canonical export changes.
 
 ## Development checks
 
@@ -125,10 +107,3 @@ python -m unittest -v test_pipeline
 ```
 
 The tests cover export validation, shared-release normalization, foreign-key integrity, static-index generation, merge behavior, and protection against accidental database replacement.
-
-## Repository notes
-
-- `PRODUCT.md` records the product facts inferred from the current code and data.
-- `final_database.json`, `database.sqlite`, and `data/` are intentional project artifacts; keep them in sync when publishing an updated snapshot.
-- `records_json/`, `artists.txt`, and `ArtistsNotFound.txt` are local collection inputs or staging outputs and are ignored by Git.
-- No license is included because the rights for the collected metadata and biographies have not been established. Choose a repository license only after reviewing the relevant source terms and redistribution rights.
