@@ -6,7 +6,7 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
-from SQL.db_schema import create_schema
+from MusicDB.scripts.db_schema import create_schema
 from .musicdb_data import load_records
 
 
