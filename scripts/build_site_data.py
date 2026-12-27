@@ -3,13 +3,12 @@
 import json
 from pathlib import Path
 
-from musicdb_data import load_records
+from .musicdb_data import load_records
 
 
-ROOT = Path(__file__).resolve().parent
-SOURCE = ROOT / "final_database.json"
-DATA_DIR = ROOT / "data"
-ARTISTS_DIR = DATA_DIR / "artists"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+SOURCE = PROJECT_ROOT / "data" / "source" / "final_database.json"
+DATA_DIR = PROJECT_ROOT / "docs" / "data"
 
 
 def build_site_data(source_path=SOURCE, data_dir=DATA_DIR):

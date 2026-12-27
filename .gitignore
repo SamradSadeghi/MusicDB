@@ -3,10 +3,8 @@ __pycache__/
 .venv/
 venv/
 
-# Local artist crawl inputs and staged output.
-artists.txt
-ArtistsNotFound.txt
-records_json/
+# Local crawl inputs and staged output.
+/data/staging/
 
 # SQLite transient files and interrupted temporary writes.
 *.sqlite-journal

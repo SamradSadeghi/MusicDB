@@ -1,109 +1,78 @@
 # MusicDB
 
-MusicDB is a small music-catalog data project: collect artist and release metadata, kept in a normalized SQLite database, then convert to a JSON file to be published as a static website in GitHub Pages for exploring artists, releases, and tracks.
+MusicDB collects artist and release metadata, normalizes it into SQLite, and publishes a static catalog for browsing artists, releases, and tracks. It is a metadata catalog, not a streaming service.
 
-It is a catalog, not a streaming service. The site does not play audio or make recommendations.
+The current snapshot contains 669 artists, 38,098 artist-release listings, and 290,157 artist-track listings. Shared releases are stored once in SQLite and linked to each credited artist.
 
-## What is in the collection?
-
-The checked-in snapshot contains:
-
-| Measure | Count |
-| --- | ---: |
-| Artist profiles | 669 |
-| Artist-to-release listings | 38,098 |
-| Artist-to-track listings | 290,157 |
-
-The release and track totals are listings across artist profiles, not unique catalog entities. A release credited to multiple artists is represented once in SQLite and connected to each artist.
-
-The SQLite build currently contains 37,063 unique releases, 279,872 release-track rows, and 38,098 artist-release links.
-
-## How the data moves
+## Project layout
 
 ```text
-YouTube Music pages
-        │  best-effort collection scripts
-        ▼
-records_json/*.json          staged artist records
-        │  merge_records.py
-        ▼
-final_database.json          canonical, validated export
-        ├── generate_db.py ─────► database.sqlite
-        └── build_site_data.py ─► data/artists.json
-                                  data/artists/<id>.json
-                                           │
-                                           ▼
-                                   static artist browser
+data/source/       Canonical artist JSON
+data/staging/      Local crawl inputs and staged records (ignored)
+scripts/           Collection, validation, and export tools
+tests/             Pipeline tests
+docs/              Static site and generated browser data (GitHub Pages)
+SQL/               SQLite schema and database snapshot
 ```
 
-`final_database.json` is the reproducible source for the database and website builds. The crawler scripts are a separate, experimental acquisition step; they depend on YouTube Music page internals and are not a stable API client.
+The root contains only the README, dependency list, and Git ignore rules. The old one-artist diagnostic crawler was removed; `scripts/add_records.py` is the supported collector.
 
-### Collecting artist records
+## Data workflow
 
-The optional collector uses Python, Selenium Wire, Brotli, and a local Chrome installation. Install its dependencies only if you intend to run it:
+The collector is optional and depends on Python, Chrome, Selenium Wire, and Brotli:
 
 ```powershell
-python -m pip install -r requirements-crawler.txt
-python addRecords.py
+python -m pip install -r requirements.txt
+python -m scripts.add_records
 ```
 
-At the prompt, enter one artist or a pipe-separated list, for example `Artist One|Artist Two`. Press Enter with no names only if you have created an `artists.txt` file containing pipe-separated names. Successful records are written to `records_json/`; some invalid profiles are appended to `ArtistsNotFound.txt`, while search and transport failures may only be printed.
-
-`addRecords.py` reads public artist and release pages, extracts profile fields, release metadata, and track metadata, and saves one staged JSON record per artist token. `extensions.py` uses a local Chrome session to retrieve the browse response needed for discography data. `crawlArtist.py` is an older one-artist diagnostic script: it prints extracted information but does not save a staged record.
-
-The collector parses an unofficial, changeable website representation. A page redesign, rate limit, missing field, or browser/driver incompatibility can stop a crawl or produce incomplete data. Review staged JSON before merging it. Follow the source site's terms, respect request limits, and confirm attribution and redistribution rights before publishing collected data. No live crawl is required to build or run the checked-in project.
-
-### Merging staged records
-
-Review the files in `records_json/`, then merge new artist tokens into the canonical export:
+Enter an artist name or a pipe-separated list. To use a saved list, put it in `data/staging/artists.txt`. Review records in `data/staging/records_json/`, then update the canonical export and build the local database and site data:
 
 ```powershell
-python merge_records.py --force
+python -m scripts.merge_records --force
+python -m scripts.generate_db --force
+python -m scripts.build_site_data
 ```
 
-The merge preserves existing IDs, assigns IDs after the current maximum, skips artist tokens already in the export, validates the merged records, and replaces `final_database.json` only after the new file is ready. `--force` is required because the default output is the existing canonical file. Existing artists are skipped rather than silently refreshed.
+The collector reads unofficial, changeable YouTube Music page data and is best-effort, not a stable API client. No live crawl is needed to build the checked-in site. Check the source site's terms and data redistribution rights before publishing collected records.
 
-### Building SQLite
+## Database
 
-```powershell
-python generate_db.py --force
-```
+The database is `SQL/database.sqlite`. Its schema is defined in `SQL/db_schema.py`:
 
-This safely rebuilds `database.sqlite` from `final_database.json` and checks foreign-key integrity before replacing the existing database. Without `--force`, the command refuses to overwrite an existing output.
+- `Artists`: artist profiles.
+- `Albums`: unique releases.
+- `Tracks`: ordered tracks for a release.
+- `AlbumArtists`: many-to-many artist/release relationships.
 
-The schema has four tables:
+The generator validates the input, checks foreign keys, and replaces an existing database only when `--force` is provided. Source release totals are preserved; individual track values are not used to rewrite them.
 
-- `Artists`: one row per artist profile.
-- `Albums`: one row per unique release token.
-- `Tracks`: ordered track rows belonging to a release.
-- `AlbumArtists`: the many-to-many relationship between artists and releases.
-
-Album duration and reported song count are preserved from the source. Track rows retain their own durations and play counts; these values do not always sum to the source's release-level totals, so the build does not rewrite one from the other.
-
-Example query:
+Example: count the listed tracks for each artist release.
 
 ```sql
-SELECT Artists.name, Albums.title, Albums.year, COUNT(Tracks.id) AS listed_tracks
+SELECT Artists.name, Albums.title, COUNT(Tracks.id) AS track_count
 FROM Artists
 JOIN AlbumArtists ON AlbumArtists.artist_id = Artists.id
 JOIN Albums ON Albums.id = AlbumArtists.album_id
 LEFT JOIN Tracks ON Tracks.album_id = Albums.id
 GROUP BY Artists.id, Albums.id
-ORDER BY Artists.name, Albums.year DESC, Albums.title;
+ORDER BY Artists.name, Albums.title;
 ```
 
-## GitHub Pages
+## Website
 
-The generated `data/` files are included so Pages can serve the site without a backend.
-
-The site uses relative data paths and hash-based artist URLs, so it works at a GitHub Pages project URL. You must e-run `build_site_data.py` and commit the updated `data/` files whenever the canonical export changes.
-
-## Development checks
-
-The data pipeline uses Python's standard library. Run its focused tests with:
+Run locally from the repository root:
 
 ```powershell
-python -m unittest -v test_pipeline
+python -m http.server 8000 --directory docs
 ```
 
-The tests cover export validation, shared-release normalization, foreign-key integrity, static-index generation, merge behavior, and protection against accidental database replacement.
+Open <http://localhost:8000>. GitHub Pages can deploy directly from the repository's `main` branch and `/docs` folder. The generated `docs/data/` files are committed so the site needs no server-side API or build step.
+
+## Tests
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+The tests cover input validation, shared-release normalization, merging staged records, database integrity, site-data generation, and overwrite protection.

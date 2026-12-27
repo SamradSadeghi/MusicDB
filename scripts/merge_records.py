@@ -6,12 +6,12 @@ import os
 import tempfile
 from pathlib import Path
 
-from musicdb_data import load_records, validate_records
+from .musicdb_data import load_records, validate_records
 
 
-ROOT = Path(__file__).resolve().parent
-SOURCE = ROOT / "final_database.json"
-STAGING_DIR = ROOT / "records_json"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+SOURCE = PROJECT_ROOT / "data" / "source" / "final_database.json"
+STAGING_DIR = PROJECT_ROOT / "data" / "staging" / "records_json"
 
 
 def _canonical_artist(record, artist_id):

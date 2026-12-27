@@ -7,10 +7,10 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from build_site_data import build_site_data
-from generate_db import build_database
-from merge_records import merge_records
-from musicdb_data import validate_records
+from scripts.build_site_data import build_site_data
+from scripts.generate_db import build_database
+from scripts.merge_records import merge_records
+from scripts.musicdb_data import validate_records
 
 
 def artist_record(artist_id, name, token="artist-1", albums=None):

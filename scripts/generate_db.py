@@ -1,33 +1,18 @@
 """Build a normalized SQLite database from the canonical JSON export."""
 
 import argparse
-import json
 import os
 import sqlite3
 import tempfile
 from pathlib import Path
 
-from db_schema import create_schema
-from musicdb_data import load_records
+from SQL.db_schema import create_schema
+from .musicdb_data import load_records
 
 
-ROOT = Path(__file__).resolve().parent
-SOURCE = ROOT / "final_database.json"
-OUTPUT = ROOT / "database.sqlite"
-
-
-def _release_signature(album):
-    return (
-        album["title"],
-        album["type"],
-        album["year"],
-        album["songs"],
-        album["length"],
-        tuple(
-            (track["title"], track["length"], track["plays"])
-            for track in album["tracks"]
-        ),
-    )
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+SOURCE = PROJECT_ROOT / "data" / "source" / "final_database.json"
+OUTPUT = PROJECT_ROOT / "SQL" / "database.sqlite"
 
 
 def build_database(source_path=SOURCE, output_path=OUTPUT, *, overwrite=False):

@@ -5,7 +5,9 @@ import html as htmlmod
 import time
 import json
 import os
-from extensions import dynamicopen
+from pathlib import Path
+
+from .extensions import dynamicopen
 
 # Optimized decode_text with pre-compiled patterns
 HEX_ESCAPE = re.compile(r"\\x([0-9a-fA-F]{2})")
@@ -40,14 +42,20 @@ def parse_plays(raw):
         return int(num)
 
 
-RECORDS_DIR = "records_json"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+STAGING_DIR = PROJECT_ROOT / "data" / "staging"
+RECORDS_DIR = STAGING_DIR / "records_json"
+ARTISTS_FILE = STAGING_DIR / "artists.txt"
+NOT_FOUND_FILE = STAGING_DIR / "artists_not_found.txt"
 os.makedirs(RECORDS_DIR, exist_ok=True)
 
 artist = input("\n\n\nEnter your artist's name: ")
 if not artist.strip():
-    if not os.path.exists("artists.txt"):
-        raise SystemExit("Enter one or more names, or create artists.txt with pipe-separated names.")
-    with open("artists.txt", encoding="utf-8") as artist_file:
+    if not ARTISTS_FILE.exists():
+        raise SystemExit(
+            f"Enter one or more names, or create {ARTISTS_FILE} with pipe-separated names."
+        )
+    with ARTISTS_FILE.open(encoding="utf-8") as artist_file:
         artists = artist_file.read().split("|")
 else:
     artists = artist.split("|")
@@ -55,9 +63,8 @@ artists = [name.strip() for name in artists if name.strip()]
 if not artists:
     raise SystemExit("Enter at least one artist name.")
 
-not_found_path = "ArtistsNotFound.txt"
-if os.path.exists(not_found_path):
-    with open(not_found_path, encoding="utf-8") as not_found_file:
+if NOT_FOUND_FILE.exists():
+    with NOT_FOUND_FILE.open(encoding="utf-8") as not_found_file:
         anfs = {line.strip() for line in not_found_file if line.strip()}
 else:
     anfs = set()
@@ -253,7 +260,7 @@ for artist_i in range(len(artists)):
 
     if invalid:
         print("\n-- Record removed | Invalid data --")
-        with open(not_found_path, "a", encoding="utf-8") as anf:
+        with NOT_FOUND_FILE.open("a", encoding="utf-8") as anf:
             anf.write(name + "\n")
     else:
         with open(path, "w", encoding="utf-8") as f:
