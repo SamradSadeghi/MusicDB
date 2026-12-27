@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10110f">
+    <meta name="description" content="Trace artists through a catalog of releases and tracks in MusicDB.">
+    <title>MusicDB — Artist and release index</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="wordmark" href="./" aria-label="MusicDB home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M6 7.5h12M6 16.5h12M8.5 7.5v9M15.5 7.5v9" />
+            <circle cx="6" cy="7.5" r="2" />
+            <circle cx="18" cy="16.5" r="2" />
+          </svg>
+        </span>
+        <span>music<span class="wordmark-light">db</span></span>
+      </a>
+      <span class="topbar-note">ARTIST / RELEASE / TRACK</span>
+    </header>
+
+    <main id="app" class="page-shell">
+      <section id="home-view" class="home-view" aria-labelledby="home-title">
+        <div class="hero-copy">
+          <h1 id="home-title">Follow the<br>catalog <span>trail.</span></h1>
+          <p class="hero-description">Start with an artist. Move through their releases, then open a record to see the tracks and metadata behind it.</p>
+          <p class="hero-aside">A snapshot of collected records: no playback or recommendations, just the data.</p>
+        </div>
+
+        <div class="search-wrap">
+          <label class="search-box" for="artist-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
+            <span class="visually-hidden">Search artist names</span>
+            <input id="artist-search" type="search" placeholder="Search an artist..." autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="search-results" aria-expanded="false">
+            <kbd aria-hidden="true">Ctrl / Cmd&nbsp;K</kbd>
+          </label>
+          <div id="search-results" class="search-results" role="listbox" aria-label="Matching artists" hidden></div>
+          <p id="search-hint" class="search-hint" aria-live="polite">Start typing to find an artist</p>
+        </div>
+
+        <div class="collection-stats" aria-label="Collection size">
+          <div class="collection-stat">
+            <span class="stat-value" id="artist-count">—</span>
+            <span class="stat-label">artist profiles</span>
+          </div>
+          <div class="collection-stat">
+            <span class="stat-value" id="release-count">—</span>
+            <span class="stat-label">release listings</span>
+          </div>
+          <div class="collection-stat">
+            <span class="stat-value" id="track-count">—</span>
+            <span class="stat-label">track listings</span>
+          </div>
+        </div>
+
+        <div class="data-flow" aria-label="Project workflow">
+          <span>COLLECT</span><i aria-hidden="true"></i>
+          <span>RELATE</span><i aria-hidden="true"></i>
+          <span>PUBLISH</span>
+        </div>
+      </section>
+
+      <section id="artist-view" class="artist-view" hidden></section>
+      <div id="site-error" class="site-error" role="alert" hidden></div>
+    </main>
+
+    <footer class="site-footer">
+      <span>MusicDB / Artist catalog</span>
+      <span>Catalog records, not a streaming service.</span>
+    </footer>
+  </body>
+</html>
